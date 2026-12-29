@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1",
+  "name": "awexpress",
+  "description": "One expression pack of stickers, emoji, captions and sounds, compiled for every app.",
+  "url": "https://aitherium.github.io/awexpress/",
+  "repository": "https://github.com/Aitherium/awexpress",
+  "kind": "tool",
+  "status": "public",
+  "adopt": "Write one pack manifest over your master images and build a Discord, Telegram, Slack and post-ready bundle from it with one command.",
+  "pairs_with": [
+    "awpack",
+    "awdiscord",
+    "awdesk",
+    "awcopilot",
+    "awsh",
+    "awdk",
+    "awrtifact"
+  ],
+  "includes": [],
+  "speaks_to": null,
+  "generated_at": "2026-12-29T19:59:40Z"
+}

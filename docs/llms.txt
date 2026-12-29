@@ -1,0 +1,33 @@
+# awexpress
+
+> One expression pack of stickers, emoji, captions and sounds, compiled for every app.
+
+A sticker set made for Discord (320 px APNG under 512 KiB) is the wrong size, format and weight for Telegram (512 px WEBP), Slack (under 128 KB) and for a LinkedIn or X post (no sticker system at all, just a post-ready image plus alt text), so every app gets its own hand-resized copy and they drift apart.
+
+## Install
+
+```
+pip install awexpress
+```
+
+## Use it in 30 seconds
+
+Write one pack manifest over your master images and build a Discord, Telegram, Slack and post-ready bundle from it with one command.
+
+## Composes with
+
+- [awpack](https://aitherium.github.io/awpack/) — First-party agent packs — the ones we build, versioned and installable on their own.
+- [awdiscord](https://aitherium.github.io/awdiscord/) — Put any agent on Discord as a real bot, with an operator in the loop.
+- [awdesk](https://aitherium.github.io/awdesk/) — Aither World Desk -- the desktop body of AitherOS Online: tray, avatars, decision cards, the Living Desktop as an overlay.
+- [awcopilot](https://aitherium.github.io/awcopilot/) — Browser extension — federated AI search, page context, and the Living OS overlay.
+- [awsh](https://aitherium.github.io/awsh/) — Your terminal answers you -- type a question where a command would go.
+- [awdk](https://aitherium.github.io/awdk/) — Build AI agent fleets — 3 lines, any backend, local or cloud.
+- [awrtifact](https://aitherium.github.io/awrtifact/) — Deliberately chunk artifacts into GitHub release assets — the productized aitherkvcache mirror lane.
+
+## Where it lives
+
+- Repo: https://github.com/Aitherium/awexpress
+- Docs: https://aitherium.github.io/awexpress/
+- Manifest (keys + the one-line adoption story): https://aitherium.github.io/awexpress/aither-manifest.json
+
+Everything Aitherium, in one file for agents: https://aitherium.com/llms.txt

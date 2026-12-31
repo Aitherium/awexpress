@@ -89,6 +89,13 @@ def cmd_install(a) -> int:
                 print(f"could not clone {url}", file=sys.stderr)
                 return 2
             path = clone / sub if sub else clone
+            if sub:
+                try:
+                    if not path.resolve().is_relative_to(clone.resolve()):
+                        print(f"invalid subdir escaping clone: {sub!r}", file=sys.stderr)
+                        return 1
+                except OSError:
+                    return 1
         else:
             path = Path(src).expanduser()
         pack = load(path)
@@ -110,11 +117,12 @@ def cmd_install(a) -> int:
 
 
 def cmd_pick(a) -> int:
-    hits = picker.search(" ".join(a.query), target=a.target, limit=a.limit)
+    limit = max(a.limit, 100) if a.all and a.limit == 1 else a.limit
+    hits = picker.search(" ".join(a.query), target=a.target, limit=limit)
     if not hits:
         print(f"nothing matches {' '.join(a.query)!r} for {a.target}", file=sys.stderr)
         return 1
-    if a.print or a.limit > 1 and a.all:
+    if a.print or a.all:
         print(json.dumps(hits, indent=2, ensure_ascii=False))
         return 0
     best = hits[0]

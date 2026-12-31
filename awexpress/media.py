@@ -46,6 +46,10 @@ def load(path: Path) -> Clip:
 
 def hex_rgb(value: str) -> tuple[int, int, int]:
     v = value.lstrip("#")
+    if len(v) == 3:
+        v = "".join(c * 2 for c in v)
+    if len(v) != 6:
+        raise ValueError(f"invalid hex color: {value!r}")
     return int(v[0:2], 16), int(v[2:4], 16), int(v[4:6], 16)
 
 
@@ -98,7 +102,7 @@ def encode(clip: Clip, fmt: str, colors: int = 0, quality: int = 90) -> bytes:
             frames = [_quant(f, colors) for f in frames]
         if fmt == "apng" and len(frames) > 1:
             frames[0].save(buf, format="PNG", save_all=True, append_images=frames[1:],
-                           duration=clip.durations, loop=0, optimize=True)
+                           duration=clip.durations, loop=0, compress_level=6)
         else:
             frames[0].save(buf, format="PNG", optimize=True)
     elif fmt == "gif":
@@ -185,6 +189,8 @@ def probe(path: Path) -> dict:
 def webm(clip: Clip, out: Path, max_bytes: int, fps: int = 30) -> str:
     """Encode ``clip`` as a silent VP9 WEBM with alpha, stepping the bitrate down until it
     fits ``max_bytes``. Returns what was given up."""
+    if not clip.frames:
+        raise ValueError("clip has no frames")
     exe = ffmpeg()
     if not exe:
         raise RuntimeError("ffmpeg not found on PATH")
@@ -201,8 +207,9 @@ def webm(clip: Clip, out: Path, max_bytes: int, fps: int = 30) -> str:
         concat.write_text("\n".join(lines) + "\n", encoding="utf-8")
         for kbps in (400, 250, 150, 90, 50):
             r = _run([exe, "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(concat),
-                      "-r", str(fps), "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p",
-                      "-b:v", f"{kbps}k", "-an", "-t", f"{clip.seconds:.3f}", str(out)])
+                      "-r", str(fps), "-c:v", "libvpx-vp9", "-deadline", "good", "-cpu-used", "4",
+                      "-pix_fmt", "yuva420p", "-b:v", f"{kbps}k", "-an",
+                      "-t", f"{clip.seconds:.3f}", str(out)])
             if r.returncode != 0:
                 raise RuntimeError(f"ffmpeg webm failed: {r.stderr[-300:]!r}")
             if out.stat().st_size <= max_bytes:

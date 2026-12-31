@@ -189,6 +189,15 @@ def validate(data: object, root: Path) -> list[str]:
             out.append(f"{where}: file must be relative to the pack and inside it")
             continue
         src = root / rel
+        try:
+            resolved_src = src.resolve()
+            resolved_root = root.resolve()
+            if not resolved_src.is_relative_to(resolved_root):
+                out.append(f"{where}: file must be relative to the pack and inside it")
+                continue
+        except OSError:
+            out.append(f"{where}: file path cannot be resolved")
+            continue
         if not src.is_file():
             out.append(f"{where}: master {rel} does not exist")
         suffixes = SOUND_SUFFIXES if kind == "sound" else IMAGE_SUFFIXES

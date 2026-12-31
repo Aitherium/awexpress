@@ -145,3 +145,64 @@ def test_install_from_a_directory_builds_every_target(home):
     for target in ("discord", "telegram", "slack", "linkedin", "x"):
         assert (dest / "dist" / target / f"{target}.json").is_file()
     assert cli.main(["install", str(root)]) == 1          # already installed
+
+
+def test_symlink_escaping_pack_is_refused(tmp_path):
+    outside = tmp_path / "secret.png"
+    Image.new("RGBA", (32, 32), (255, 0, 0, 255)).save(outside)
+    pack = tmp_path / "pack"
+    pack.mkdir()
+    link = pack / "escape.png"
+    link.symlink_to(outside)
+    (pack / "expressions.json").write_text(json.dumps({
+        "schema": "awexpress/1", "id": "sym", "items": [
+            {"id": "a", "kind": "sticker", "file": "escape.png"}
+        ]
+    }), encoding="utf-8")
+    with pytest.raises(PackError, match="inside it"):
+        load(pack)
+
+
+def test_pick_all_and_corrupt_builds_and_duplicate_import_ids(home, capsys):
+    pack = home / "light"
+    (pack / "m").mkdir(parents=True)
+    Image.new("RGBA", (128, 128), (10, 20, 30, 255)).save(pack / "m" / "a.png")
+    Image.new("RGBA", (128, 128), (40, 50, 60, 255)).save(pack / "m" / "b.png")
+    (pack / "expressions.json").write_text(json.dumps({
+        "schema": "awexpress/1", "id": "light", "items": [
+            {"id": "alpha-a", "kind": "sticker", "file": "m/a.png", "caption": "alpha one"},
+            {"id": "alpha-b", "kind": "sticker", "file": "m/b.png", "caption": "alpha two"},
+        ]
+    }), encoding="utf-8")
+    assert cli.main(["build", str(pack), "--target", "x", "--out", str(home / "out")]) == 0
+    capsys.readouterr()
+    # --all without --limit must print JSON matches instead of trying to copy to clipboard
+    assert cli.main(["pick", "alpha", "--all"]) == 0
+    hits = json.loads(capsys.readouterr().out)
+    assert len(hits) == 2
+
+    # Corrupt builds.json entries are skipped cleanly
+    builds_path = picker.home() / "builds.json"
+    builds_path.write_text(json.dumps({"bad": "not-a-dict", "missing": {}}), encoding="utf-8")
+    assert picker.entries("x") == []
+
+    # Multi-way duplicate caption + file stem produces unique IDs
+    d1, d2 = home / "dup" / "a", home / "dup" / "b"
+    d1.mkdir(parents=True)
+    d2.mkdir(parents=True)
+    for p in (d1 / "same.png", d2 / "same.png", home / "dup" / "same.png"):
+        Image.new("RGBA", (64, 64), (1, 2, 3, 255)).save(p)
+    doc = convert({
+        "stickers": [
+            {"caption": "SHIP IT", "file": "same.png"},
+            {"caption": "SHIP IT", "file": "a/same.png"},
+            {"caption": "SHIP IT", "file": "b/same.png"},
+        ]
+    }, home / "dup", "dups")
+    ids = [i["id"] for i in doc["items"]]
+    assert len(ids) == len(set(ids)) == 3
+
+    assert media.hex_rgb("#fff") == (255, 255, 255)
+    with pytest.raises(ValueError):
+        media.hex_rgb("#12345")
+

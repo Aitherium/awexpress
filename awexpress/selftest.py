@@ -18,16 +18,16 @@ from .manifest import Pack, PackError, load, validate
 
 def _noise_frames(size: int, n: int, seed: int) -> list[Image.Image]:
     rnd = random.Random(seed)
+    mask = Image.new("L", (size, size), 0)
+    margin = int(round(size * (0.5 - 1.0 / 2.2)))
+    ImageDraw.Draw(mask).ellipse((margin, margin, size - margin, size - margin), fill=255)
+    blank = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    small = max(1, size // 4)
     frames = []
-    for k in range(n):
-        im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-        px = im.load()
-        for y in range(size):
-            for x in range(size):
-                if (x - size / 2) ** 2 + (y - size / 2) ** 2 < (size / 2.2) ** 2:
-                    px[x, y] = (rnd.randrange(256), (x * 3 + k * 20) % 256,
-                                rnd.randrange(256), 255)
-        frames.append(im)
+    for _ in range(n):
+        rgb = Image.frombytes("RGB", (small, small), rnd.randbytes(small * small * 3))
+        im = rgb.resize((size, size), Image.NEAREST).convert("RGBA")
+        frames.append(Image.composite(im, blank, mask))
     return frames
 
 

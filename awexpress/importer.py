@@ -45,6 +45,12 @@ def convert(data: dict, root: Path, pack_id: str, name: str = "",
             iid = slug(f"{agent}-{caption}" if agent and caption else label)
             if iid in seen:
                 iid = slug(f"{iid}-{Path(raw['file']).stem}")
+            if iid in seen:
+                base_iid = iid[:58]
+                n_dup = 2
+                while f"{base_iid}-{n_dup}" in seen:
+                    n_dup += 1
+                iid = f"{base_iid}-{n_dup}"
             seen.add(iid)
             tag = str(raw.get("tag") or "")
             emoji = str(raw.get("emoji") or TAG_EMOJI.get(tag, ""))

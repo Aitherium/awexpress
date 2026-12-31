@@ -47,7 +47,12 @@ def builds() -> dict:
 def entries(target: str | None = None) -> list[dict]:
     """Every compiled file across recorded builds, joined to its manifest item."""
     out = []
-    for pack_id, b in builds().items():
+    raw_builds = builds()
+    if not isinstance(raw_builds, dict):
+        return out
+    for pack_id, b in raw_builds.items():
+        if not isinstance(b, dict) or not b.get("out") or not b.get("root"):
+            continue
         report_path = Path(b["out"]) / "report.json"
         mpath = Path(b["root"]) / "expressions.json"
         try:
